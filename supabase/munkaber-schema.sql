@@ -54,10 +54,11 @@ for each row execute function public.touch_munkaber_app_state();
 
 create table if not exists public.munkaber_devices (
   token_hash text primary key,
-  manager_name text not null check (manager_name in ('Tamás', 'Ági')),
+  manager_name text not null check (manager_name in ('Tamás', 'Ági', 'Ferenc')),
   created_at timestamptz not null default now(),
   last_used_at timestamptz not null default now(),
-  revoked boolean not null default false
+  revoked boolean not null default false,
+  expires_at timestamptz
 );
 
 alter table public.munkaber_devices enable row level security;
@@ -66,6 +67,16 @@ revoke all on table public.munkaber_app_state from anon, authenticated;
 
 create index if not exists munkaber_devices_active_idx
 on public.munkaber_devices (revoked, last_used_at);
+
+create table if not exists public.munkaber_manager_access (
+  manager_name text primary key,
+  pin_hash text not null check (length(pin_hash) = 64),
+  access_until timestamptz not null,
+  created_at timestamptz not null default now()
+);
+
+alter table public.munkaber_manager_access enable row level security;
+revoke all on table public.munkaber_manager_access from anon, authenticated;
 
 create table if not exists public.munkaber_login_attempts (
   client_hash text primary key,
