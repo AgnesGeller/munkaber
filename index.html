@@ -22,8 +22,8 @@
   <meta name="twitter:image" content="https://agnesgeller.github.io/munkaber/assets/forint-icon.png">
   <meta name="twitter:image:alt" content="Mosolygó magyar 100 forintos – Díszkertek Munkabér">
   <link rel="icon" href="assets/forint-icon.png" type="image/png">
-  <link rel="apple-touch-icon" href="assets/forint-icon.png">
-  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/forint-192.png">
+  <link rel="manifest" href="manifest.webmanifest?v=2">
   <link rel="stylesheet" href="css/style.css?v=60">
   <title>Munkabér – Díszkertek</title>
 </head>
@@ -35,6 +35,7 @@
       <label>Név<select name="manager" required><option value="">Válassz…</option><option value="Tamás">Tamás</option><option value="Ági">Ági</option><option value="Ferenc">Ferenc</option></select></label>
       <label id="pinLabel">PIN-kód<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" autocomplete="current-password" required></label>
       <button class="button primary" type="submit">Belépés</button><p id="loginStatus" class="login-status" role="status"></p>
+      <button class="install-button" type="button" data-install-app>App telepítése</button>
     </form>
   </section>
   <div id="appShell" hidden>
@@ -48,7 +49,7 @@
       <button class="nav-button statistics-nav" data-view="statistics" type="button">Statisztika</button>
       <button id="logoutButton" class="nav-button logout" type="button">Kilépés</button>
     </nav>
-    <div class="cloud-tools"><button id="installButton" class="install-button" type="button">↓ Letöltés</button><button id="refreshButton" class="refresh-button" type="button">↻ Frissítés</button></div>
+    <div class="cloud-tools"><button class="install-button" type="button" data-install-app>↓ Telepítés</button><button id="refreshButton" class="refresh-button" type="button">↻ Frissítés</button></div>
   </header>
 
   <main id="top" class="page">
@@ -130,7 +131,8 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="js/supabase-config.js?v=13"></script>
   <script src="js/storage.js?v=47"></script>
-  <script src="js/login.js?v=32"></script>
+  <script src="js/install.js?v=1"></script>
+  <script src="js/login.js?v=32-pwa"></script>
   <script src="js/app.js?v=60"></script>
   <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("service-worker.js"));}</script>
 </body>

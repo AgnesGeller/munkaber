@@ -1,0 +1,43 @@
+(() => {
+  const buttons = document.querySelectorAll("[data-install-app]");
+  const standalone = matchMedia("(display-mode: standalone)");
+  let installPrompt;
+  let installed = standalone.matches || navigator.standalone === true;
+
+  function hideInstallButtons() {
+    installed = true;
+    for (const button of buttons) button.hidden = true;
+  }
+
+  function showInstructions() {
+    const appleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    if (appleMobile) {
+      alert("Nyisd meg a Munkabért Safariban. Válaszd a Megosztás → Hozzáadás a Főképernyőhöz lehetőséget.");
+    } else {
+      alert("Nyisd meg a Munkabért Chrome-ban vagy Edge-ben. A böngésző menüjében keresd az Alkalmazás telepítése vagy a Kezdőképernyőhöz adás lehetőséget.");
+    }
+  }
+
+  // Let the browser surface its own install offer as well.
+  addEventListener("beforeinstallprompt", event => { installPrompt = event; });
+  addEventListener("appinstalled", hideInstallButtons);
+  standalone.addEventListener("change", event => {
+    if (event.matches) hideInstallButtons();
+  });
+  if (installed) hideInstallButtons();
+
+  for (const button of buttons) {
+    button.addEventListener("click", async () => {
+      if (installed) return;
+      if (!installPrompt) return showInstructions();
+      const prompt = installPrompt;
+      installPrompt = null;
+      try {
+        await prompt.prompt();
+      } catch {
+        if (!installed) showInstructions();
+      }
+    });
+  }
+})();
