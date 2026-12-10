@@ -1,12 +1,20 @@
 (() => {
-  const buttons = document.querySelectorAll("[data-install-app]");
+  let buttons = [];
   const standalone = matchMedia("(display-mode: standalone)");
   let installPrompt;
   let installed = standalone.matches || navigator.standalone === true;
 
+  function updateButtons() {
+    for (const button of buttons) {
+      button.hidden = installed;
+      button.textContent = installPrompt ? "App telepítése" : "Telepítési segítség";
+    }
+  }
+
   function hideInstallButtons() {
     installed = true;
-    for (const button of buttons) button.hidden = true;
+    installPrompt = null;
+    updateButtons();
   }
 
   function showInstructions() {
@@ -19,25 +27,32 @@
     }
   }
 
-  // Let the browser surface its own install offer as well.
-  addEventListener("beforeinstallprompt", event => { installPrompt = event; });
+  addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    installPrompt = event;
+    updateButtons();
+  });
   addEventListener("appinstalled", hideInstallButtons);
   standalone.addEventListener("change", event => {
     if (event.matches) hideInstallButtons();
   });
-  if (installed) hideInstallButtons();
-
-  for (const button of buttons) {
-    button.addEventListener("click", async () => {
-      if (installed) return;
-      if (!installPrompt) return showInstructions();
-      const prompt = installPrompt;
-      installPrompt = null;
-      try {
-        await prompt.prompt();
-      } catch {
-        if (!installed) showInstructions();
-      }
-    });
-  }
+  document.addEventListener("DOMContentLoaded", () => {
+    buttons = document.querySelectorAll("[data-install-app]");
+    updateButtons();
+    for (const button of buttons) {
+      button.addEventListener("click", async () => {
+        if (installed) return;
+        if (!installPrompt) return showInstructions();
+        const prompt = installPrompt;
+        installPrompt = null;
+        try {
+          await prompt.prompt();
+        } catch {
+          if (!installed) showInstructions();
+        } finally {
+          updateButtons();
+        }
+      });
+    }
+  });
 })();
