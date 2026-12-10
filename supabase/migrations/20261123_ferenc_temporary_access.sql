@@ -18,17 +18,6 @@ alter table public.munkaber_devices
 alter table public.munkaber_devices
   add column if not exists expires_at timestamptz;
 
-insert into public.munkaber_manager_access (manager_name, pin_hash, access_until)
-values (
-  'Ferenc',
-  'cc7097b35eca99a325e5cf810b32f270165c24f6dd22d7ca61b16c7d5946b53b',
-  now() + interval '1 month'
-)
-on conflict (manager_name) do update
-set pin_hash = excluded.pin_hash,
-    access_until = excluded.access_until,
-    created_at = now();
-
 create or replace function public.purge_expired_munkaber_access()
 returns void
 language plpgsql

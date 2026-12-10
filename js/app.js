@@ -178,5 +178,4 @@
   window.applyPayrollSync=applyPayrollSync;
   window.showPayrollToast=toast;
   renderAttendance();renderWeek();const savedView=sessionStorage.getItem("diszkertek-munkaber-active-view"),savedButton=document.querySelector(`.nav-button[data-view="${savedView}"]`);if(savedButton)savedButton.click();
-  PayrollStorage.startSync(applyPayrollSync);
 }());
